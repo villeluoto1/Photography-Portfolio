@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f4f0;
+    --gray: #999;
+    --light-gray: #e8e7e3;
+    --accent: #f5f4f0;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 3rem;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gray);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+
+  /* HERO */
+  .hero {
+    padding: 14rem 3rem 6rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 10vw, 9rem);
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 2.5rem;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+  }
+
+  .hero-sub {
+    font-size: 0.9rem;
+    color: var(--gray);
+    max-width: 360px;
+    line-height: 1.8;
+    letter-spacing: 0.02em;
+  }
+
+  /* UPLOAD ZONE */
+  .upload-section {
+    padding: 5rem 3rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: none;
+    overflow: hidden;
+  }
+
+  .upload-section.visible {
+    display: block;
+    animation: slideDown 0.35s ease;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2rem;
+  }
+
+  .drop-zone {
+    border: 1px dashed rgba(255,255,255,0.15);
+    border-radius: 2px;
+    padding: 5rem 3rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(200,255,0,0.03);
+  }
+
+  .drop-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 1.5rem;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .drop-icon svg { opacity: 0.5; }
+
+  .drop-zone h3 {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+    color: var(--white);
+  }
+
+  .drop-zone p {
+    font-size: 0.8rem;
+    color: var(--gray);
+    letter-spacing: 0.06em;
+  }
+
+  .drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* GALLERY */
+  .gallery-section {
+    padding: 5rem 3rem 8rem;
+  }
+
+  .gallery-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 3rem;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .gallery-title {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  #photo-count {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    color: var(--gray);
+    text-transform: uppercase;
+    padding-bottom: 0.4rem;
+  }
+
+  .gallery-grid {
+    columns: 3;
+    column-gap: 8px;
+    transition: all 0.3s;
+  }
+
+  @media (max-width: 900px) { .gallery-grid { columns: 2; } }
+  @media (max-width: 540px) { .gallery-grid { columns: 1; } nav { padding: 1.25rem 1.5rem; } .hero { padding: 10rem 1.5rem 4rem; } .upload-section, .gallery-section { padding-left: 1.5rem; padding-right: 1.5rem; } }
+
+  .photo-item {
+    break-inside: avoid;
+    margin-bottom: 8px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    display: block;
+  }
+
+  .photo-item img {
+    width: 100%;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.3s;
+    filter: brightness(0.95) saturate(0.9);
+  }
+
+  .photo-item:hover img {
+    transform: scale(1.03);
+    filter: brightness(1) saturate(1);
+  }
+
+  .photo-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(10,10,10,0.7) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.25rem;
+  }
+
+  .photo-item:hover .photo-overlay { opacity: 1; }
+
+  .photo-num {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .photo-delete {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    background: rgba(10,10,10,0.8);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 2;
+    color: var(--white);
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+
+  .photo-item:hover .photo-delete { opacity: 1; }
+  .photo-delete:hover { background: #c00; border-color: #c00; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 5rem 0;
+    display: none;
+  }
+
+  .empty-state p {
+    font-size: 0.8rem;
+    color: var(--gray);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* LIGHTBOX */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(5,5,5,0.97);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .lightbox.open { display: flex; }
+
+  .lightbox-img-wrap {
+    position: relative;
+    max-width: 90vw;
+    max-height: 82vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 82vh;
+    object-fit: contain;
+    display: block;
+    filter: brightness(1) saturate(1);
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 2rem;
+    right: 2.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gray);
+    cursor: pointer;
+    background: none;
+    border: none;
+    transition: color 0.2s;
+    font-family: var(--font-body);
+  }
+
+  .lightbox-close:hover { color: var(--white); }
+
+  .lightbox-nav {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    align-items: center;
+  }
+
+  .lb-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--gray);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.6rem 1.4rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+  }
+
+  .lb-btn:hover {
+    border-color: var(--white);
+    color: var(--white);
+  }
+
+  .lb-counter {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    color: var(--gray);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  footer p {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .footer-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">LUOTO<span>.</span>JPEG</a>
+  <ul class="nav-links">
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#" id="adminToggle" title="Admin">&#9679;</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <p class="hero-eyebrow">Visual Work / Photography</p>
+  <h1>IF YOU<br><em>MADE IT</em><br>THIS FAR</h1>
+  <p class="hero-sub">It is a sign to invite me to an interview.</p>
+  <p class="hero-sub" style="margin-top: 1rem;">Anyway, here are some of my recent photos.</p>
+</section>
+
+<section class="upload-section" id="upload">
+  <p class="section-label">Add to gallery</p>
+  <div class="drop-zone" id="dropZone">
+    <div class="drop-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+    </div>
+    <h3>Drop Images Here</h3>
+    <p>or click to browse — JPG, PNG, WEBP, GIF</p>
+    <input type="file" id="fileInput" multiple accept="image/*">
+  </div>
+</section>
+
+<section class="gallery-section" id="gallery">
+  <div class="gallery-header">
+    <h2 class="gallery-title">GALLERY</h2>
+    <p id="photo-count">0 photos</p>
+  </div>
+
+  <div class="gallery-grid" id="galleryGrid"></div>
+
+  <div class="empty-state" id="emptyState">
+    <p>No photos yet — upload some above</p>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2026 Portfolio</p>
+  <div class="footer-dot"></div>
+  <p>All rights reserved</p>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lbClose">Close ✕</button>
+  <div class="lightbox-img-wrap">
+    <img id="lbImg" src="" alt="">
+  </div>
+  <div class="lightbox-nav">
+    <button class="lb-btn" id="lbPrev">← Prev</button>
+    <span class="lb-counter" id="lbCounter">1 / 1</span>
+    <button class="lb-btn" id="lbNext">Next →</button>
+  </div>
+</div>
+
+<script>
+  const photos = [];
+  let lbIndex = 0;
+
+  const grid = document.getElementById('galleryGrid');
+  const emptyState = document.getElementById('emptyState');
+  const photoCount = document.getElementById('photo-count');
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCounter = document.getElementById('lbCounter');
+  const adminToggle = document.getElementById('adminToggle');
+  const uploadSection = document.getElementById('upload');
+
+  adminToggle.addEventListener('click', e => {
+    e.preventDefault();
+    const isVisible = uploadSection.classList.toggle('visible');
+    adminToggle.style.color = isVisible ? 'var(--white)' : '';
+    if (isVisible) uploadSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  const fileInput = document.getElementById('fileInput');
+
+  function updateCount() {
+    const n = photos.length;
+    photoCount.textContent = n === 0 ? '0 photos' : n === 1 ? '1 photo' : `${n} photos`;
+    emptyState.style.display = n === 0 ? 'block' : 'none';
+  }
+
+  function addPhotos(files) {
+    Array.from(files).forEach(file => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const src = e.target.result;
+        const index = photos.length;
+        photos.push(src);
+        renderPhoto(src, index);
+        updateCount();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderPhoto(src, index) {
+    const item = document.createElement('div');
+    item.className = 'photo-item';
+    item.dataset.index = index;
+    item.innerHTML = `
+      <img src="${src}" alt="Photo ${index + 1}" loading="lazy">
+      <div class="photo-overlay">
+        <span class="photo-num">#${String(index + 1).padStart(2, '0')}</span>
+      </div>
+      <button class="photo-delete" data-index="${index}" title="Remove photo">✕</button>
+    `;
+    item.addEventListener('click', e => {
+      if (e.target.classList.contains('photo-delete')) return;
+      openLightbox(parseInt(item.dataset.index));
+    });
+    item.querySelector('.photo-delete').addEventListener('click', e => {
+      e.stopPropagation();
+      removePhoto(parseInt(e.currentTarget.dataset.index));
+    });
+    grid.appendChild(item);
+  }
+
+  function removePhoto(index) {
+    photos.splice(index, 1);
+    grid.innerHTML = '';
+    photos.forEach((src, i) => renderPhoto(src, i));
+    updateCount();
+  }
+
+  function openLightbox(index) {
+    lbIndex = index;
+    lbImg.src = photos[lbIndex];
+    lbCounter.textContent = `${lbIndex + 1} / ${photos.length}`;
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function lbNav(dir) {
+    lbIndex = (lbIndex + dir + photos.length) % photos.length;
+    lbImg.src = photos[lbIndex];
+    lbCounter.textContent = `${lbIndex + 1} / ${photos.length}`;
+  }
+
+  document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  document.getElementById('lbPrev').addEventListener('click', () => lbNav(-1));
+  document.getElementById('lbNext').addEventListener('click', () => lbNav(1));
+
+  lightbox.addEventListener('click', e => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') lbNav(-1);
+    if (e.key === 'ArrowRight') lbNav(1);
+  });
+
+  const dropZone = document.getElementById('dropZone');
+
+  fileInput.addEventListener('change', e => addPhotos(e.target.files));
+
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
+  });
+
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    addPhotos(e.dataTransfer.files);
+  });
+
+  updateCount();
+</script>
+</body>
+</html>
